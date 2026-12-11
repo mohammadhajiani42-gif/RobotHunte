@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RobotHunter</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080d18;
+color:white;
+font-family:Tahoma,Arial;
+text-align:center;
+}
+header{
+padding:20px;
+background:#111c30;
+border-bottom:2px solid #00d9ff;
+}
+h1{color:#00e5ff}
+#stats{
+display:flex;
+justify-content:space-around;
+padding:15px;
+background:#101a2b;
+}
+#game{
+width:min(92vw,500px);
+height:min(92vw,500px);
+margin:20px auto;
+background:#142238;
+border:3px solid #00d9ff;
+border-radius:12px;
+display:grid;
+grid-template-columns:repeat(10,1fr);
+grid-template-rows:repeat(10,1fr);
+}
+.cell{
+border:1px solid #253751;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:clamp(15px,4vw,25px);
+}
+.player{background:#07566c}
+.enemy{background:#632e48}
+#controls{
+display:grid;
+grid-template-columns:repeat(3,65px);
+justify-content:center;
+gap:8px;
+margin:15px;
+}
+button{
+background:#087e9d;
+color:white;
+border:0;
+border-radius:10px;
+padding:15px;
+font-size:20px;
+}
+#message{color:#00e5ff;min-height:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🤖 ROBOTHUNTER</h1>
+<p>به دنیای شکار ربات‌ها خوش آمدی</p>
+</header>
+
+<div id="stats">
+<div>امتیاز: <span id="score">0</span></div>
+<div>مرحله: <span id="level">1</span></div>
+<div>دشمن: <span id="remaining">5</span></div>
+</div>
+
+<div id="game"></div>
+<div id="message">ربات خودت را حرکت بده!</div>
+
+<div id="controls">
+<div></div><button onclick="move(0,-1)">⬆️</button><div></div>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="startGame()">🔄</button>
+<button onclick="move(1,0)">➡️</button>
+<div></div><button onclick="move(0,1)">⬇️</button><div></div>
+</div>
+
+<script>
+const size=10;
+let player={x:4,y:8};
+let enemies=[];
+let score=0;
+let level=1;
+let running=true;
+
+function randomPosition(){
+return {
+x:Math.floor(Math.random()*size),
+y:Math.floor(Math.random()*5)
+};
+}
+
+function createEnemies(){
+enemies=[];
+for(let i=0;i<level+4;i++){
+let p;
+do{
+p=randomPosition();
+}while(
+(p.x===player.x&&p.y===player.y)||
+enemies.some(e=>e.x===p.x&&e.y===p.y)
+);
+enemies.push(p);
+}
+}
+
+function startGame(){
+player={x:4,y:8};
+score=0;
+level=1;
+running=true;
+createEnemies();
+render();
+updateStats();
+document.getElementById("message").textContent="بازی شروع شد!";
+}
+
+function render(){
+const game=document.getElementById("game");
+game.innerHTML="";
+
+for(let y=0;y<size;y++){
+for(let x=0;x<size;x++){
+const cell=document.createElement("div");
+cell.className="cell";
+
+if(player.x===x&&player.y===y){
+cell.textContent="🤖";
+cell.classList.add("player");
+}else{
+const enemy=enemies.find(e=>e.x===x&&e.y===y);
+if(enemy){
+cell.textContent="👾";
+cell.classList.add("enemy");
+}
+}
+game.appendChild(cell);
+}
+}
+}
+
+function move(dx,dy){
+if(!running)return;
+
+let nx=player.x+dx;
+let ny=player.y+dy;
+
+if(nx<0||nx>=size||ny<0||ny>=size)return;
+
+player={x:nx,y:ny};
+
+const index=enemies.findIndex(e=>e.x===nx&&e.y===ny);
+
+if(index!==-1){
+enemies.splice(index,1);
+score+=10;
+document.getElementById("message").textContent="ربات دشمن شکار شد!";
+}
+
+if(enemies.length===0){
+level++;
+createEnemies();
+document.getElementById("message").textContent="مرحله جدید!";
+}
+
+render();
+updateStats();
+}
+
+function updateStats(){
+document.getElementById("score").textContent=score;
+document.getElementById("level").textContent=level;
+document.getElementById("remaining").textContent=enemies.length;
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowUp")move(0,-1);
+if(e.key==="ArrowDown")move(0,1);
+if(e.key==="ArrowLeft")move(-1,0);
+if(e.key==="ArrowRight")move(1,0);
+});
+
+startGame();
+</script>
+</body>
+</html>
